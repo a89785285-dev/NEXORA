@@ -1,0 +1,68 @@
+name: Virtualization compatibility audit
+
+on:
+  push:
+    branches:
+      - virtual-environment-spike
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-nexora:
+    name: Verify unchanged NEXORA host
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NEXORA
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build NEXORA debug APK
+        run: gradle --no-daemon assembleDebug
+      - name: Upload NEXORA APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-host-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  build-upstream-engine:
+    name: Verify upstream VirtualApp baseline separately
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+      - name: Install upstream SDK and NDK
+        run: |
+          sdkmanager "platforms;android-34" "platforms;android-30" "build-tools;30.0.3" "ndk;21.4.7075529"
+      - name: Checkout upstream VirtualApp
+        uses: actions/checkout@v4
+        with:
+          repository: ISEKHON/VirtualApp
+          ref: main
+          path: upstream-virtualapp
+      - name: Build upstream baseline (not an integration build)
+        working-directory: upstream-virtualapp
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Upload upstream baseline APKs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-virtualapp-baseline
+          path: upstream-virtualapp/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
