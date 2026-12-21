@@ -132,29 +132,28 @@ jobs:
           EOF
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path('settings.gradle.kts')
           s = p.read_text()
-          old = """    repositories {
-          google()
-          mavenCentral()
-          }"""
-          new = """    repositories {
-          google()
-          mavenCentral()
-          maven(url = "https://maven.aliyun.com/repository/public")
-          maven(url = "https://maven.aliyun.com/repository/google")
-          maven(url = "https://maven.aliyun.com/repository/jcenter")
-          maven(url = "https://maven.aliyun.com/nexus/content/groups/public")
-          maven(url = "https://jitpack.io")
-          maven(url = "https://developer.huawei.com/repo/")
-          }"""
-          if old not in s:
+          pattern = r'(dependencyResolutionManagement\\s*\\{.*?repositories\\s*\\{)(.*?)(\\n\\s*\\})'
+          match = re.search(pattern, s, re.S)
+          if not match:
               raise SystemExit("Could not locate dependencyResolutionManagement repositories block")
-          s = s.replace(old, new, 1)
-          s += '\ninclude(":virtualapp-lib")\nproject(":virtualapp-lib").projectDir = file("virtualapp-lib")\n'
+          additions = '''
+                  google()
+                  mavenCentral()
+                  maven(url = "https://maven.aliyun.com/repository/public")
+                  maven(url = "https://maven.aliyun.com/repository/google")
+                  maven(url = "https://maven.aliyun.com/repository/jcenter")
+                  maven(url = "https://maven.aliyun.com/nexus/content/groups/public")
+                  maven(url = "https://jitpack.io")
+                  maven(url = "https://developer.huawei.com/repo/")
+          '''
+          s = s[:match.start(2)] + additions + s[match.end(2):]
+          s += '\\ninclude(":virtualapp-lib")\\nproject(":virtualapp-lib").projectDir = file("virtualapp-lib")\\n'
           p.write_text(s)
           p = Path('app/build.gradle.kts')
-          s = p.read_text().replace('dependencies {', 'dependencies {\n    implementation(project(":virtualapp-lib"))', 1)
+          s = p.read_text().replace('dependencies {', 'dependencies {\\n    implementation(project(":virtualapp-lib"))', 1)
           p.write_text(s)
           PY
       - name: Compile NEXORA with staged engine library (no runtime calls added)
