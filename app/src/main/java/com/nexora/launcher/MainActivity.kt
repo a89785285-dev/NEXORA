@@ -10,6 +10,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -252,11 +254,18 @@ private fun NexoraApp(
                     Box(
                         modifier = Modifier.weight(1f).fillMaxWidth()
                             .pointerInput(page) {
-                                detectHorizontalDragGestures(onHorizontalDrag = { change, dragAmount ->
-                                    change.consume()
-                                    if (dragAmount < -18) page = (page + 1).coerceAtMost(2)
-                                    if (dragAmount > 18) page = (page - 1).coerceAtLeast(0)
-                                })
+                                var totalDrag = 0f
+                                detectHorizontalDragGestures(
+                                    onDragStart = { totalDrag = 0f },
+                                    onDragEnd = {
+                                        if (totalDrag < -70) page = (page + 1).coerceAtMost(2)
+                                        if (totalDrag > 70) page = (page - 1).coerceAtLeast(0)
+                                    },
+                                    onHorizontalDrag = { change, dragAmount ->
+                                        change.consume()
+                                        totalDrag += dragAmount
+                                    }
+                                )
                             }
                     ) {
                         if (pageApps.isEmpty()) {
@@ -338,11 +347,13 @@ private fun SearchBox(value: String, onValueChange: (String) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppTile(app: LauncherApp, onClick: () -> Unit, onLongClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 3.dp),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(vertical = 10.dp, horizontal = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AppIcon(app, 42)
