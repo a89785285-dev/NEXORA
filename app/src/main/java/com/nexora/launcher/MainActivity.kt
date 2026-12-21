@@ -9,6 +9,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -234,10 +238,29 @@ private fun NexoraApp(
                 }
 
                 else -> {
-                    Spacer(Modifier.size(34.dp))
-                    Text(currentTime, color = MainText, fontSize = 60.sp, fontWeight = FontWeight.Light, letterSpacing = (-2).sp)
-                    Text(currentDate, color = MutedText, fontSize = 14.sp)
-                    Spacer(Modifier.size(26.dp))
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .background(
+                                Brush.linearGradient(listOf(Color(0xFF17364D), Color(0xFF0C1929), Color(0xFF101D2C))),
+                                RoundedCornerShape(26.dp)
+                            )
+                            .border(1.dp, Color(0xFF24465D), RoundedCornerShape(26.dp))
+                            .padding(horizontal = 20.dp, vertical = 20.dp)
+                    ) {
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(7.dp).background(Accent, CircleShape))
+                                Spacer(Modifier.size(8.dp))
+                                Text("NEXORA  /  SYSTEM READY", color = Accent, fontSize = 9.sp, letterSpacing = 1.3.sp)
+                            }
+                            Spacer(Modifier.size(10.dp))
+                            Text(currentTime, color = MainText, fontSize = 58.sp, fontWeight = FontWeight.Light, letterSpacing = (-2).sp)
+                            Text(currentDate, color = MutedText, fontSize = 13.sp)
+                            Spacer(Modifier.size(14.dp))
+                            Text("YOUR SPACE. YOUR CONTROL.", color = MainText, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                        }
+                    }
+                    Spacer(Modifier.size(22.dp))
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("المفضلة", color = MainText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -315,8 +338,8 @@ private fun NexoraApp(
 private fun Header(onHome: () -> Unit, onDrawer: () -> Unit, onSettings: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.clickable(onClick = onHome)) {
-            Text("NEXORA", color = MainText, fontSize = 19.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-            Text("ANDROID HOME", color = Accent, fontSize = 9.sp, letterSpacing = 2.sp)
+            Text("NEXORA", color = MainText, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.5.sp)
+            Text("YOUR SPACE. YOUR CONTROL.", color = Accent, fontSize = 8.sp, letterSpacing = 1.5.sp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("▦", color = Accent, fontSize = 23.sp, modifier = Modifier.clickable(onClick = onDrawer))
@@ -356,8 +379,10 @@ private fun AppTile(app: LauncherApp, onClick: () -> Unit, onLongClick: () -> Un
             .padding(vertical = 10.dp, horizontal = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        AppIcon(app, 42)
-        Spacer(Modifier.size(6.dp))
+        Box(Modifier.size(52.dp).background(Color(0xFF1B3044), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+            AppIcon(app, 42)
+        }
+        Spacer(Modifier.size(7.dp))
         Text(app.label, color = MainText, fontSize = 10.sp, maxLines = 2, textAlign = TextAlign.Center)
     }
 }
