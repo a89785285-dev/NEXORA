@@ -170,16 +170,18 @@ jobs:
           manifest = Path('app/src/main/AndroidManifest.xml')
           xml = manifest.read_text()
           xml = xml.replace(
-              '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
-              '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">',
+              'xmlns:android="http://schemas.android.com/apk/res/android"',
+              'xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"',
               1
           )
-          xml = re.sub(
-              r'(<application)(?=\\s)',
-              r'\\1 tools:replace="android:label"',
+          xml, count = re.subn(
+              r'<application\\b',
+              '<application tools:replace="android:label"',
               xml,
               count=1
           )
+          if count != 1:
+              raise SystemExit("Could not add tools:replace to the staged application manifest")
           manifest.write_text(xml)
           PY
       - name: Compile NEXORA with staged engine library (no runtime calls added)
