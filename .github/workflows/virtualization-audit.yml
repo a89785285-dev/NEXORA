@@ -134,7 +134,7 @@ jobs:
           from pathlib import Path
           p = Path('settings.gradle.kts')
           s = p.read_text()
-          s = s.replace('        mavenCentral()\n', '        mavenCentral()\n        maven(url = "https://jitpack.io")\n', 1)
+          s = s.replace('    repositories {\\n        google()\\n        mavenCentral()\\n    }', '    repositories {\\n        google()\\n        mavenCentral()\\n        maven(url = "https://jitpack.io")\\n        maven(url = "https://repo1.maven.org/maven2/")\\n        maven(url = "https://maven.aliyun.com/repository/public")\\n    }')
           s += '\ninclude(":virtualapp-lib")\nproject(":virtualapp-lib").projectDir = file("virtualapp-lib")\n'
           p.write_text(s)
           p = Path('app/build.gradle.kts')
