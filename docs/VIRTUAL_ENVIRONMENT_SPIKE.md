@@ -110,3 +110,34 @@ This confirms both source trees can build independently in CI. It does not confi
 ## Next engineering stage
 
 Create an isolated integration build that imports only the upstream engine library and its required native/dependency components. Resolve manifest, Gradle, AndroidX, SDK and NDK conflicts without replacing NEXORA's launcher or changing its application ID. The integration is accepted only after the combined NEXORA APK builds and a real virtual APK install/launch test can be performed.
+
+
+## Integration compile passed (2026-12-21)
+
+Workflow run **50761180711** completed with all three jobs successful:
+- unchanged NEXORA host build;
+- upstream VirtualApp baseline build;
+- experimental combined NEXORA + staged `:virtualapp-lib` compile.
+
+The integration job compiled the staged engine module with AIDL enabled and the upstream native ndkBuild configuration. The staging copy exists only in the CI runner; the engine source has **not** yet been committed into the NEXORA repository. This is a compile-compatibility milestone, not runtime initialization or APK execution proof.
+
+## Runtime bootstrap audit
+
+The upstream host application's bootstrap was inspected before adding runtime code:
+
+- Its `Application.attachBaseContext()` sets VirtualApp settings and calls `VirtualCore.get().startup(base)`.
+- Its `Application.onCreate()` then calls `VirtualCore.get().initialize(...)`.
+- `VirtualCore.startup()` performs hidden-API setup, detects the process type, installs framework hooks, and depends on the engine's process/service infrastructure.
+- The upstream library manifest declares a large set of engine services, stub activities, receivers, and content providers in separate processes. These declarations are not optional decoration: they are part of the runtime host architecture.
+- The upstream initializer also wires optional app-specific listeners and delegates. NEXORA must not blindly copy those app-specific components or their package visibility exceptions.
+
+### Safe next implementation
+
+Before enabling startup in NEXORA, the port must include and verify:
+1. the complete licensed engine source and required native/JNI dependencies, not just Java API classes;
+2. the engine library manifest and its required string/resource definitions, with all authorities correctly namespaced to `com.nexora.launcher`;
+3. a NEXORA-owned `Application` bootstrap that reports startup failure rather than swallowing it;
+4. only the minimal required `VirtualInitializer` behavior for NEXORA, with no upstream social-app visibility exceptions or Xposed-specific app behavior;
+5. CI checks for manifest merge, native ABI packaging, and startup code compilation.
+
+Do not call `VirtualCore.startup()` from the activity or claim the runtime is ready based only on the current successful compile. Runtime startup must be tested on-device because native hooks and process stubs can fail after a clean CI build.
