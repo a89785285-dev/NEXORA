@@ -54,7 +54,6 @@ The spike is not considered complete until at least one independently selected t
 ## License
 Review and preserve the upstream VirtualApp Apache-2.0 license and required notices before copying or modifying its source.
 
-
 ## Verified compatibility audit (2026-12-21)
 
 The upstream candidate was inspected at `ISEKHON/VirtualApp` (default branch `main`). The current source is not safe to add as a normal dependency.
@@ -90,12 +89,24 @@ Do not copy the upstream `:app` module, change NEXORA's application ID, downgrad
 - Repository and upstream build files inspected.
 - No upstream engine source has been copied into NEXORA.
 - No runtime API is called by the app.
-- No APK has been built from this spike and no virtual app has been run on a device.
+- The current CI run built the unchanged NEXORA debug APK successfully.
+- The current CI run also built the upstream VirtualApp baseline APKs successfully as a separate project; this is **not** an integrated NEXORA build.
+- No virtual app has been run on a device.
 - The existing launcher and application ID remain unchanged.
-
 
 ## CI follow-up (2026-12-21)
 
-The first audit workflow run started, but both jobs stopped during Android SDK setup before any Gradle build was attempted. The log shows `android-actions/setup-android@v3` invoked `sdkmanager tools`, and the current SDK repository no longer provides a package named `tools`.
+The first audit workflow run stopped during Android SDK setup because `android-actions/setup-android@v3` requested the unavailable `tools` SDK package. The workflow was corrected to install explicit SDK/NDK packages using the runner's command-line tools.
 
-The workflow was corrected to use the runner's installed command-line tools directly and request explicit SDK/NDK packages. This is a CI setup correction only; it is not evidence that either project now builds. The corrected commit is `dca954ed713d353bb14463bd5f86b9aa45ab701e`. A fresh run has not yet been observed, so the corrected workflow remains unverified.
+The corrected workflow run **50755216301** completed successfully:
+- `Verify unchanged NEXORA host`: success; debug APK artifact uploaded.
+- `Verify upstream VirtualApp baseline separately`: success; upstream APK artifacts uploaded.
+
+Artifacts are available from the GitHub Actions run until 2027-03-21:
+https://github.com/a89785285-dev/NEXORA/actions/runs/50755216301
+
+This confirms both source trees can build independently in CI. It does not confirm that VirtualApp has been ported into NEXORA, nor that it works on the Infinix Hot 60i / Android 13.
+
+## Next engineering stage
+
+Create an isolated integration build that imports only the upstream engine library and its required native/dependency components. Resolve manifest, Gradle, AndroidX, SDK and NDK conflicts without replacing NEXORA's launcher or changing its application ID. The integration is accepted only after the combined NEXORA APK builds and a real virtual APK install/launch test can be performed.
