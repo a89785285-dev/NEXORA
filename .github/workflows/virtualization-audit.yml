@@ -174,10 +174,11 @@ jobs:
               '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">',
               1
           )
-          xml = xml.replace(
-              '<application\\n',
-              '<application tools:replace="android:label"\\n',
-              1
+          xml = re.sub(
+              r'(<application)(?=\\s)',
+              r'\\1 tools:replace="android:label"',
+              xml,
+              count=1
           )
           manifest.write_text(xml)
           PY
