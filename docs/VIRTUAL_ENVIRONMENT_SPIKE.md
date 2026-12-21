@@ -53,3 +53,42 @@ The spike is not considered complete until at least one independently selected t
 
 ## License
 Review and preserve the upstream VirtualApp Apache-2.0 license and required notices before copying or modifying its source.
+
+
+## Verified compatibility audit (2026-12-21)
+
+The upstream candidate was inspected at `ISEKHON/VirtualApp` (default branch `main`). The current source is not safe to add as a normal dependency.
+
+### Concrete build conflicts
+
+| Area | NEXORA | VirtualApp candidate |
+|---|---|---|
+| Android Gradle Plugin | 8.7.3 | 7.4.2 |
+| Build scripts | Kotlin DSL | Groovy |
+| AndroidX | Enabled | Explicitly disabled |
+| Compile SDK | 35 | app 34; engine module 30 |
+| Java | 17 | Java 8 |
+| Native toolchain | No NDK currently configured | NDK 21.4.7075529 + ndkBuild |
+| App structure | Existing Compose launcher | Separate legacy host app plus `:lib` engine |
+
+The candidate app module has its own application ID (`io.va.exposed64`) and is a complete host application. It must **not** be included as an application module in NEXORA. Only its engine library and the required runtime components could be considered, after a compatibility port.
+
+### Runtime and device risk
+
+- Upstream README explicitly labels the project highly unstable and not production-ready.
+- The candidate documents Android 5–14 support and a tested Android 14 device, but this is not evidence that it works on NEXORA's target phone.
+- The native engine uses ndkBuild and ARM-specific hooking. ABI availability and native-library loading must be checked on the actual device.
+- Upstream lists SELinux denials and scoped-storage limitations. Some applications may fail due to signatures, services, Google components, notifications, or Android framework differences.
+- The NEXORA project currently has no runtime integration, no APK import path, and no virtual-app registry. The current launcher code must not be treated as a virtualization layer.
+
+### Engineering decision
+
+Do not copy the upstream `:app` module, change NEXORA's application ID, downgrade the root Android toolchain, or add an unverified Maven coordinate. The safe next engineering task is an isolated compatibility port of the upstream `:lib` engine (including its JNI/native build and license notices), followed by a clean CI build. Only after that build succeeds should runtime boot and a minimal APK install/launch test be implemented.
+
+### Current verified state
+
+- Repository and upstream build files inspected.
+- No upstream engine source has been copied into NEXORA.
+- No runtime API is called by the app.
+- No APK has been built from this spike and no virtual app has been run on a device.
+- The existing launcher and application ID remain unchanged.
