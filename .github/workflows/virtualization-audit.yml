@@ -165,6 +165,21 @@ jobs:
               1
           )
           p.write_text(s)
+
+          # Resolve the dependency's conflicting application label only in this CI staging workspace.
+          manifest = Path('app/src/main/AndroidManifest.xml')
+          xml = manifest.read_text()
+          xml = xml.replace(
+              '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+              '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">',
+              1
+          )
+          xml = xml.replace(
+              '<application\\n',
+              '<application tools:replace="android:label"\\n',
+              1
+          )
+          manifest.write_text(xml)
           PY
       - name: Compile NEXORA with staged engine library (no runtime calls added)
         run: gradle --no-daemon :app:assembleDebug
