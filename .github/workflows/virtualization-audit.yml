@@ -96,6 +96,9 @@ jobs:
           android {
               namespace 'com.lody.virtual'
               compileSdkVersion 35
+              buildFeatures {
+                  aidl true
+              }
               defaultConfig {
                   minSdkVersion 23
                   targetSdkVersion 35
