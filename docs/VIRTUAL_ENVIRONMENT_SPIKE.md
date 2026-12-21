@@ -92,3 +92,10 @@ Do not copy the upstream `:app` module, change NEXORA's application ID, downgrad
 - No runtime API is called by the app.
 - No APK has been built from this spike and no virtual app has been run on a device.
 - The existing launcher and application ID remain unchanged.
+
+
+## CI follow-up (2026-12-21)
+
+The first audit workflow run started, but both jobs stopped during Android SDK setup before any Gradle build was attempted. The log shows `android-actions/setup-android@v3` invoked `sdkmanager tools`, and the current SDK repository no longer provides a package named `tools`.
+
+The workflow was corrected to use the runner's installed command-line tools directly and request explicit SDK/NDK packages. This is a CI setup correction only; it is not evidence that either project now builds. The corrected commit is `dca954ed713d353bb14463bd5f86b9aa45ab701e`. A fresh run has not yet been observed, so the corrected workflow remains unverified.
