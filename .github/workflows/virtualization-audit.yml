@@ -65,3 +65,81 @@ jobs:
           name: upstream-virtualapp-baseline
           path: upstream-virtualapp/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  compile-engine-against-nexora:
+    name: Experimental engine library compatibility compile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NEXORA
+        uses: actions/checkout@v4
+      - name: Checkout upstream VirtualApp source
+        uses: actions/checkout@v4
+        with:
+          repository: ISEKHON/VirtualApp
+          ref: main
+          path: upstream-virtualapp
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;21.4.7075529"
+      - name: Stage only the upstream engine library
+        run: |
+          cp -a upstream-virtualapp/lib ./virtualapp-lib
+          cat > virtualapp-lib/build.gradle <<'EOF'
+          apply plugin: 'com.android.library'
+
+          android {
+              namespace 'com.lody.virtual'
+              compileSdkVersion 35
+              defaultConfig {
+                  minSdkVersion 23
+                  targetSdkVersion 35
+                  externalNativeBuild {
+                      ndkBuild {
+                          abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+                      }
+                  }
+              }
+              externalNativeBuild {
+                  ndkBuild {
+                      path file('src/main/jni/Android.mk')
+                  }
+              }
+              ndkVersion '21.4.7075529'
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          dependencies {
+              implementation fileTree(include: ['*.jar'], dir: 'libs')
+              api('me.weishu.exposed:exposed-core:0.8.1') {
+                  exclude group: 'me.weishu', module: 'free_reflection'
+                  exclude group: 'me.weishu', module: 'epic'
+                  exclude group: 'me.weishu.exposed', module: 'exposed-xposedapi'
+              }
+              implementation 'me.weishu:free_reflection:3.0.1'
+              implementation 'me.weishu:epic:0.11.1'
+              implementation 'me.weishu.exposed:exposed-xposedapi:0.4.6'
+              implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+          }
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('settings.gradle.kts')
+          s = p.read_text()
+          s = s.replace('        mavenCentral()\n', '        mavenCentral()\n        maven(url = "https://jitpack.io")\n', 1)
+          s += '\ninclude(":virtualapp-lib")\nproject(":virtualapp-lib").projectDir = file("virtualapp-lib")\n'
+          p.write_text(s)
+          p = Path('app/build.gradle.kts')
+          s = p.read_text().replace('dependencies {', 'dependencies {\n    implementation(project(":virtualapp-lib"))')
+          p.write_text(s)
+          PY
+      - name: Compile NEXORA with staged engine library (no runtime calls added)
+        run: gradle --no-daemon :app:assembleDebug
