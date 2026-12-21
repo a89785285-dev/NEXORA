@@ -133,12 +133,14 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
+
           p = Path('settings.gradle.kts')
           s = p.read_text()
-          pattern = r'(dependencyResolutionManagement\\s*\\{.*?repositories\\s*\\{)(.*?)(\\n\\s*\\})'
+          pattern = r'(dependencyResolutionManagement\s*\{.*?repositories\s*\{)(.*?)(\n\s*\})'
           match = re.search(pattern, s, re.S)
           if not match:
               raise SystemExit("Could not locate dependencyResolutionManagement repositories block")
+
           additions = '''
                   google()
                   mavenCentral()
@@ -150,10 +152,15 @@ jobs:
                   maven(url = "https://developer.huawei.com/repo/")
           '''
           s = s[:match.start(2)] + additions + s[match.end(2):]
-          s += '\\ninclude(":virtualapp-lib")\\nproject(":virtualapp-lib").projectDir = file("virtualapp-lib")\\n'
+          s += '\ninclude(":virtualapp-lib")\nproject(":virtualapp-lib").projectDir = file("virtualapp-lib")\n'
           p.write_text(s)
+
           p = Path('app/build.gradle.kts')
-          s = p.read_text().replace('dependencies {', 'dependencies {\\n    implementation(project(":virtualapp-lib"))', 1)
+          s = p.read_text().replace(
+              'dependencies {',
+              'dependencies {\n    implementation(project(":virtualapp-lib"))',
+              1
+          )
           p.write_text(s)
           PY
       - name: Compile NEXORA with staged engine library (no runtime calls added)
