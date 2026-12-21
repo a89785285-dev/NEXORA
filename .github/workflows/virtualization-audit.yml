@@ -134,11 +134,27 @@ jobs:
           from pathlib import Path
           p = Path('settings.gradle.kts')
           s = p.read_text()
-          s = s.replace('    repositories {\\n        google()\\n        mavenCentral()\\n    }', '    repositories {\\n        google()\\n        mavenCentral()\\n        maven(url = "https://jitpack.io")\\n        maven(url = "https://repo1.maven.org/maven2/")\\n        maven(url = "https://maven.aliyun.com/repository/public")\\n    }')
+          old = """    repositories {
+          google()
+          mavenCentral()
+          }"""
+          new = """    repositories {
+          google()
+          mavenCentral()
+          maven(url = "https://maven.aliyun.com/repository/public")
+          maven(url = "https://maven.aliyun.com/repository/google")
+          maven(url = "https://maven.aliyun.com/repository/jcenter")
+          maven(url = "https://maven.aliyun.com/nexus/content/groups/public")
+          maven(url = "https://jitpack.io")
+          maven(url = "https://developer.huawei.com/repo/")
+          }"""
+          if old not in s:
+              raise SystemExit("Could not locate dependencyResolutionManagement repositories block")
+          s = s.replace(old, new, 1)
           s += '\ninclude(":virtualapp-lib")\nproject(":virtualapp-lib").projectDir = file("virtualapp-lib")\n'
           p.write_text(s)
           p = Path('app/build.gradle.kts')
-          s = p.read_text().replace('dependencies {', 'dependencies {\n    implementation(project(":virtualapp-lib"))')
+          s = p.read_text().replace('dependencies {', 'dependencies {\n    implementation(project(":virtualapp-lib"))', 1)
           p.write_text(s)
           PY
       - name: Compile NEXORA with staged engine library (no runtime calls added)
