@@ -175,7 +175,7 @@ jobs:
               1
           )
           xml, count = re.subn(
-              r'<application\\b',
+              r'<application\b',
               '<application tools:replace="android:label"',
               xml,
               count=1
