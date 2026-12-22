@@ -31,6 +31,7 @@ public final class NexoraApplication extends Application {
         try {
             virtualCoreClass = Class.forName(CORE);
             virtualCore = virtualCoreClass.getMethod("get").invoke(null);
+            configureEngineDefaults();
             virtualCoreClass.getMethod("startup", Context.class)
                     .invoke(virtualCore, base);
             startupSucceeded = true;
@@ -78,6 +79,17 @@ public final class NexoraApplication extends Application {
                     .putString("initialize_error", cause.toString())
                     .apply();
             Log.e(TAG, "VirtualApp initialization failed", cause);
+        }
+    }
+
+    private static void configureEngineDefaults() {
+        try {
+            Class<?> settings = Class.forName("com.lody.virtual.client.stub.VASettings");
+            settings.getField("ENABLE_IO_REDIRECT").setBoolean(null, true);
+            settings.getField("ENABLE_INNER_SHORTCUT").setBoolean(null, false);
+            Log.i(TAG, "VirtualApp default settings applied");
+        } catch (Throwable error) {
+            Log.w(TAG, "Could not apply optional VirtualApp defaults", error);
         }
     }
 
