@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -133,6 +134,7 @@ private fun NexoraApp(
     saveHidden: (Set<String>) -> Unit,
     saveFavorites: (Set<String>) -> Unit
 ) {
+    val context = LocalContext.current
     var apps by remember { mutableStateOf(emptyList<LauncherApp>()) }
     var screen by remember { mutableStateOf("home") }
     var page by remember { mutableStateOf(0) }
@@ -322,6 +324,9 @@ private fun NexoraApp(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                         BottomAction("التطبيقات", "▦") { screen = "drawer"; search = "" }
                         BottomAction("الإعدادات", "⚙") { screen = "settings"; search = "" }
+                        BottomAction("البيئة الافتراضية", "▣") {
+                            context.startActivity(Intent(context, VirtualAppsActivity::class.java))
+                        }
                     }
                     Text(
                         text = "${systemApps.size} تطبيق نظام • ${downloadedApps.size} تطبيق إضافي",
