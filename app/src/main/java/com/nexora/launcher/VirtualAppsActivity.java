@@ -117,7 +117,7 @@ public final class VirtualAppsActivity extends Activity {
                         empty.setPadding(4, 18, 4, 18);
                         appList.addView(empty);
                     }
-                    for (VirtualApp app : apps) {
+                    for (VirtualAppManager.VirtualApp app : apps) {
                         TextView item = new TextView(this);
                         item.setText(app.label + "\n" + app.packageName + "\nاضغط للتشغيل");
                         item.setTextColor(Color.rgb(234, 247, 255));
