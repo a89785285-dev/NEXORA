@@ -6,6 +6,16 @@ NEXORA is moving from an on-device app-virtualization experiment toward a cloud-
 
 This is an architecture target, not a claim that a cloud device or backend is already deployed.
 
+## First technical candidate: AOSP Cuttlefish
+
+Use AOSP Cuttlefish as the first single-device proof-of-concept candidate. Google's documented flow launches a complete Android virtual device on a Linux host with KVM available. Its default launch configuration enables a WebRTC viewer on host port 8443, which provides a credible starting point for remote display and input. This still needs secure signaling, authentication, public-network deployment, and validation before it can serve NEXORA users.
+
+Official references:
+- https://source.android.com/docs/devices/cuttlefish/get-started
+- https://source.android.com/docs/devices/cuttlefish/ref-webrtc
+
+The host must expose working KVM; cloud providers may require provider-specific nested-virtualization configuration. A normal shared web-hosting plan is not sufficient. Do not provision a paid server until its virtualization support, resource limits, network rules, and total cost have been verified.
+
 ## What changes
 
 - The phone UI and Android runtime are hosted remotely, not emulated by Compose screens.
@@ -14,14 +24,6 @@ This is an architecture target, not a claim that a cloud device or backend is al
 - APK import is uploaded to the user's private session and installed by the guest Android package manager.
 - Guest app data and virtual-device storage persist in a per-user disk volume.
 - Host-installed applications on the user's physical phone are never enumerated as guest apps.
-
-## Proposed server stack
-
-Evaluate an Android Virtual Device backend based on AOSP Cuttlefish or a supported Android cloud-device platform. The selected host must provide hardware virtualization (KVM), nested/available virtualization, suitable CPU/RAM/storage, and a supported Android image. A normal shared web-hosting plan is not sufficient.
-
-Remote display/control should use a low-latency WebRTC transport (or a proven equivalent). A small control plane handles authentication, device allocation, lifecycle, quotas, and session metadata. A separate media/data plane carries the screen stream and input events.
-
-Do not assume that a generic Docker container alone provides a complete Android phone. Container-only Android projects and a full virtual Android device have different isolation and compatibility properties.
 
 ## Service components
 
@@ -61,10 +63,10 @@ Do not assume that a generic Docker container alone provides a complete Android 
 
 ## Staged implementation
 
-### Stage 0 — feasibility gate
-- Compare Cuttlefish and viable managed Android cloud-device options.
-- Verify host KVM/virtualization, Android image licensing, supported guest APIs, and streaming/control capabilities.
-- Estimate per-device CPU, RAM, disk, bandwidth and monthly operating cost.
+### Stage 0 — host feasibility
+- Identify a host that explicitly supports KVM or the required nested virtualization.
+- Verify CPU architecture, RAM, disk, bandwidth, inbound networking and monthly cost.
+- Confirm the selected Cuttlefish image boots on that host.
 - Do not build UI claims before the backend can actually create and boot a device.
 
 ### Stage 1 — one-device proof of concept
@@ -106,6 +108,7 @@ Do not assume that a generic Docker container alone provides a complete Android 
 ## Current status
 
 - Architecture branch created from the latest NEXORA virtualization experiment.
+- AOSP Cuttlefish selected as the first technical candidate, subject to host feasibility.
 - No cloud host/provider has been selected or provisioned.
 - No Android guest has booted in the cloud.
 - No stream, API, APK upload, or cloud session is implemented yet.
