@@ -9,6 +9,7 @@
     </queries>
 
     <application
+        android:name=".NexoraApplication"
         android:allowBackup="true"
         android:label="NEXORA"
         android:supportsRtl="true"
