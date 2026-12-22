@@ -67,7 +67,7 @@ jobs:
           if-no-files-found: error
 
   compile-engine-against-nexora:
-    name: Experimental engine library compatibility compile
+    name: Build NEXORA with engine bootstrap
     runs-on: ubuntu-latest
     steps:
       - name: Checkout NEXORA
@@ -90,6 +90,25 @@ jobs:
       - name: Stage only the upstream engine library
         run: |
           cp -a upstream-virtualapp/lib ./virtualapp-lib
+          mkdir -p virtualapp-lib/src/main/java/com/nexora/virtual
+          cat > virtualapp-lib/src/main/java/com/nexora/virtual/NexoraVirtualInitializer.java <<'EOF'
+          package com.nexora.virtual;
+
+          import android.app.Application;
+          import com.lody.virtual.client.core.VirtualCore;
+
+          /**
+           * NEXORA-owned minimal initializer. Keep process callbacks empty until
+           * their required runtime behavior is implemented and tested.
+           */
+          public final class NexoraVirtualInitializer
+                  extends VirtualCore.VirtualInitializer {
+              public NexoraVirtualInitializer(Application application, VirtualCore core) {
+                  // The engine owns process startup; NEXORA adds no app-specific
+                  // hooks, package visibility exceptions, or Xposed behavior here.
+              }
+          }
+          EOF
           cat > virtualapp-lib/build.gradle <<'EOF'
           apply plugin: 'com.android.library'
 
