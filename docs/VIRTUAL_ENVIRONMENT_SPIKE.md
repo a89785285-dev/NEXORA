@@ -141,3 +141,16 @@ Before enabling startup in NEXORA, the port must include and verify:
 5. CI checks for manifest merge, native ABI packaging, and startup code compilation.
 
 Do not call `VirtualCore.startup()` from the activity or claim the runtime is ready based only on the current successful compile. Runtime startup must be tested on-device because native hooks and process stubs can fail after a clean CI build.
+
+
+## Guarded runtime bootstrap added (2026-12-22)
+
+NEXORA now declares `NexoraApplication` in its manifest. The application uses reflection to:
+- load `VirtualCore` only when the engine library is packaged;
+- call `VirtualCore.startup()` from `attachBaseContext()`;
+- call `VirtualCore.initialize()` with a NEXORA-owned minimal initializer;
+- persist startup/initialization errors and log them instead of silently claiming success.
+
+The CI integration job stages the complete upstream `lib` directory, including its Java, AIDL, resources, JNI, and native build files, then generates the minimal initializer inside that staged module. It packages a separate `nexora-engine-integration-debug` artifact. The regular launcher build remains buildable without the staged engine; in that build, the engine is explicitly unavailable and the existing launcher remains usable.
+
+**Not yet proven:** successful runtime startup on a physical device, server-process health, virtual APK installation, or launching an installed virtual app. A green CI build only proves packaging and compilation. The first runtime validation must check the persisted `nexora_virtual_engine` preferences and Android log tag `NEXORA-Engine` on-device, then exercise an APK install and launch before any UI is presented as functional.
