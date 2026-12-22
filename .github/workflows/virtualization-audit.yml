@@ -203,5 +203,11 @@ jobs:
               raise SystemExit("Could not add tools:replace to the staged application manifest")
           manifest.write_text(xml)
           PY
-      - name: Compile NEXORA with staged engine library (no runtime calls added)
+      - name: Compile and package NEXORA with staged engine and runtime bootstrap
         run: gradle --no-daemon :app:assembleDebug
+      - name: Upload NEXORA engine-integration APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-engine-integration-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
